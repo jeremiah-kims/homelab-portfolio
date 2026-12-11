@@ -103,3 +103,8 @@
 ### Network
 * Attempted to migrate from 192.x.x.x addreses to 10.x.x.x addresses and apply VLAN tagging.
 * Unable to apply, lacking managed switch capabilities and current AP does not support tagging.
+
+## 2026-12-11
+### Automation
+- Added `scripts/minecraft/update-paper.sh`: preflight-checked Paper + plugin upgrade with automatic backup and rollback path
+- Added systemd drop-in for `svc-minecraft` so clean stops (SIGINT, exit 130) report `inactive` instead of `failed`
