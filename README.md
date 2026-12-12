@@ -129,6 +129,7 @@ Full history: [CHANGELOG.md](CHANGELOG.md)
 - B.S. Data Science, *magna cum laude*, University of North Texas
 - CompTIA A+, Network+, Security+, CySA+ · Cisco Networking Basics
 - CrowdStrike Falcon Administrator and Incident Response learning paths
+- TryHackMe: **Top 2%**. Completed paths: SOC Level 1 (Oct 2026), AI Security / AI1 (Nov 2026). In progress: SOC Level 2
 - [LinkedIn](https://www.linkedin.com/in/jeremiahkim1)
 
 Licensed under [MIT](LICENSE).
