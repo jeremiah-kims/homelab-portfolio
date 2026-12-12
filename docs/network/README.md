@@ -1,105 +1,43 @@
-# Network Plan
+# Network
 
-## Overview
+## Current state
 
-Current environment operates on a flat `192.168.0.0/24` network.
+```txt
+ISP ONT → OPNsense VM (2 NICs) → Access point → Clients / homelab services
+```
 
-As the homelab evolves, services and devices will transition into segmented VLANs using `/24` subnet allocations under the `10.10.0.0/16` private address space.
+| Item | Value |
+|---|---|
+| Addressing | Flat `192.168.0.0/24` |
+| Routing / firewall | OPNsense (virtualized, fully in-path) |
+| DHCP / DNS | OPNsense: DHCP with manual static assignments, local DNS |
+| Wireless | Standalone access point behind OPNsense (replaced the ISP's combo router/AP, which didn't work with OPNsense) |
+| Inbound WAN ports | **None.** Remote access is through outbound tunnels only ([architecture](../architecture/README.md#remote-access)) |
 
-Primary goals of segmentation:
-- Improve security boundaries
-- Reduce broadcast scope
-- Isolate untrusted devices
-- Support future infrastructure growth
-- Simulate enterprise networking practices
+## Target: segmented `10.10.0.0/16`
 
----
+Each zone gets a `/24` that matches its VLAN ID.
 
-# Planned VLAN Structure
+**Goals:** clear security boundaries, smaller broadcast domains, isolation of untrusted devices, room to grow, and a realistic enterprise topology.
 
-| VLAN | Purpose | Subnet |
-|---|---|---|
-| 10 | Management | 10.10.10.0/24 |
-| 20 | Servers | 10.10.20.0/24 |
-| 30 | Storage | 10.10.30.0/24 |
-| 40 | Kubernetes | 10.10.40.0/24 |
-| 50 | IoT | 10.10.50.0/24 |
-| 60 | Guest | 10.10.60.0/24 |
-| 70 | Experimental | 10.10.70.0/24 |
+| VLAN | Zone | Subnet | Purpose | Example systems |
+|---|---|---|---|---|
+| 10 | Management | `10.10.10.0/24` | Trusted admin network | Proxmox, PBS, OPNsense management, future switch management |
+| 20 | Servers | `10.10.20.0/24` | Application and infrastructure workloads | Reverse proxy, Grafana, auth services, game servers, automation |
+| 30 | Storage | `10.10.30.0/24` | Storage services | TrueNAS, NFS, SMB, backup storage |
+| 40 | Kubernetes | `10.10.40.0/24` | Reserved for future Kubernetes workloads | — |
+| 50 | IoT | `10.10.50.0/24` | Untrusted smart devices; internet only | Smart home devices |
+| 60 | Guest | `10.10.60.0/24` | Guest internet only, no internal access | Visitor devices |
+| 70 | Experimental | `10.10.70.0/24` | High-risk, fully isolated testing | Malware analysis, security testing, untrusted containers, TOR routing, experimental AI |
 
----
+Per-zone rules: [firewall-rules.md](firewall-rules.md)
 
-# VLAN Definitions
+## Migration status
 
-## VLAN 10 — Management
-Trusted administrative network.
-
-Planned systems:
-- Proxmox management
-- PBS management
-- OPNSense
-- Hypervisor access
-- Future firewall/switch management
-- Network Infrastructure
-
----
-
-## VLAN 20 — Servers
-Primary infrastructure and application workloads.
-
-Examples:
-- Reverse proxies
-- Grafana
-- Authentication services
-- Game servers
-- Automation services
-
----
-
-## VLAN 30 — Storage
-Storage-related services and future NAS infrastructure.
-
-Examples:
-- TrueNAS
-- NFS
-- SMB
-- Backup storage
-
----
-
-## VLAN 40 — Kubernetes
-Reserved for future Kubernetes workloads and experimentation.
-
----
-
-## VLAN 50 — IoT
-Untrusted or low-trust smart devices.
-
-Goals:
-- Internet access only
-- Restricted internal access
-
----
-
-## VLAN 60 — Guest
-Guest-only network with no internal resource access.
-
----
-
-## VLAN 70 — Experimental
-High-risk testing and isolated experimentation environment.
-
-Examples:
-- TOR routing
-- Malware analysis
-- Security testing
-- Experimental AI services
-- Untrusted containers
-
----
-
-# Notes
-
-- VLAN implementation is planned but not yet deployed.
-- Current infrastructure remains physically flat pending managed switching and firewall segmentation.
-- Initial segmentation may be simulated virtually within Proxmox prior to full physical VLAN deployment.
+| Step | Status |
+|---|---|
+| VLAN + subnet plan | Done |
+| Firewall rule design (all zones) | Done (2026-06-01 / 06-04) |
+| Physical migration to `10.10.0.0/16` | **Blocked.** Attempted 2026-06-06. Needs a managed switch (TP-Link TL-SG108E planned) and an access point that supports VLAN tagging |
+| Virtual lab segments inside Proxmox | Planned. Doesn't need new hardware ([ADR-005](../decisions/ADR-005-virtual-lab-networks.md)) |
+| DMZ for public-facing services | Planned |
