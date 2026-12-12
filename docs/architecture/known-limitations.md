@@ -1,56 +1,25 @@
-# Known Limitations
+# Known Limitations: Risk Register
 
-## Purpose
+Technical debt and operational risk, tracked like a production risk register.
+**Severity:** High / Medium / Low. **Status:** Open / Mitigated / Accepted / Resolved.
 
-Track technical debt and operational risks.
+| ID | Limitation | Risk | Severity | Status | Mitigation / plan |
+|---|---|---|---|---|---|
+| L1 | **Single host dependency.** All workloads, including the firewall, run on one Proxmox host | Host failure or maintenance takes down compute, storage, routing, and backups together | High | Accepted | Cost/power trade-off for a homelab. UPS in place. Second node is a long-term option |
+| L2 | **Shared backup failure domain.** PBS and TrueNAS run on the same host as the workloads | A major host failure could destroy production data and its backups at once | High | Open | Dedicated off-host PBS (used mini PC) and offsite replication ([Roadmap Phase 6](../roadmap/README.md#phase-6--sysadmin-polish)) |
+| L3 | **Flat network.** All devices share `192.168.0.0/24` | A compromised device can reach everything else | Medium | Open (blocked) | Rule design complete ([firewall rules](../network/firewall-rules.md)). Physical rollout needs a managed switch and a tagging AP. Lab segments will be built virtually first ([ADR-005](../decisions/ADR-005-virtual-lab-networks.md)) |
+| L4 | **Public-facing game server.** Previously exposed via WAN port forwards on the home IP | Home IP disclosure, scanning, DDoS against the home connection | Medium | **Resolved 2026-12-11** | Moved to a playit.gg outbound tunnel, port forwards disabled ([ADR-004](../decisions/ADR-004-playit-for-game-traffic.md)). Residual: tunneled traffic still lands on the flat LAN, so DMZ isolation is planned |
+| L5 | **No centralized monitoring or logging** | Incidents and failures go unnoticed, with no forensic trail | High | Open | Wazuh SIEM, Uptime Kuma, Grafana/Prometheus ([Roadmap Phase 2](../roadmap/README.md#phase-2--visibility-soc-stack)) |
+| L6 | **No central identity provider.** Local accounts only inside the network | Inconsistent credentials, no SSO, hard to revoke access | Medium | Mitigated (partial) | Cloudflare Access MFA in front of external apps. AD DS + Entra ID planned ([Roadmap Phases 1 and 5](../roadmap/README.md)) |
+| L7 | **Hypervisor web UI reachable through Cloudflare Tunnel** | Internet-reachable management plane, even if gated | Medium | Mitigated | Cloudflare Access MFA. Move to management VLAN + VPN-only access once segmentation is live |
+| L8 | **Restore testing not recurring.** One VM restore validated (2026-05-30). No schedule, and no full-host DR procedure | Backup drift goes undetected. Slow recovery from total host loss | Medium | Open | Monthly restore test ([runbook](../runbooks/pbs-restore-test.md)). Write a full-host DR runbook |
+| L9 | **Virtualized firewall** | Proxmox maintenance or failure interrupts internet for the whole home | Low | Accepted | Documented trade-off ([ADR-001](../decisions/ADR-001-virtualized-opnsense.md)). Keep OPNsense config exports |
 
-## Current Limitations
+## Inherent security concerns
 
-### Single Host Dependency
+- **VM escape:** workloads of different trust levels share a hypervisor
+- **Limited isolation:** until segmentation is deployed, workloads on the LAN can reach each other
 
-All workloads run on one Proxmox host.
+## Review cadence
 
-### Shared Backup Failure Domain
-
-PBS and TrueNAS share same physical hardware as workloads.
-
-### Limited Segmentation
-
-Current environment remains mostly flat.
-
-### Publicly Accessible Services
-
-Minecraft is directly exposed publicly.
-
-### No Centralized Monitoring
-
-Missing:
-- metrics
-- alerting
-- centralized logging
-
-### Local Authentication Only
-
-No:
-- MFA
-- SSO
-- centralized identity provider
-
-### Recovery Procedures Not Tested
-
-Restore workflows are documented but not validated yet.
-
-## Security Concerns
-
-- VM escape risk
-- public exposure risk
-- limited isolation
-
-## Planned Improvements
-
-- VLAN implementation
-- isolated public services
-- dedicated PBS hardware
-- monitoring stack
-- centralized logging
-- automation
+Review this register when infrastructure changes, and at least quarterly. Resolved items stay listed, with the date and how they were resolved.
