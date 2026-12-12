@@ -19,12 +19,20 @@ The single source of truth for hardware, services, exposure, and backup coverage
 
 | Service | Type | Role | Exposure | Backup | Criticality |
 |---|---|---|---|---|---|
-| OPNsense | VM | Router, firewall, DHCP, DNS | Internal (edge) | Config export | Critical |
+| `infra-opnsense` (VM 101) | VM | Router, firewall, DHCP, DNS | Internal (edge) | Daily (PBS) + config export | Critical |
 | TrueNAS | VM | SMB, NFS, media, backup storage | Internal | Config + data | High |
 | Proxmox Backup Server | VM | Backup management | Internal | Config | High |
 | Proxmox VE web UI | Host | Hypervisor management | Cloudflare Tunnel + Access MFA | — | Critical |
-| Actual Budget | LXC | Self-hosted budgeting app | Cloudflare Tunnel + Access MFA | Daily (PBS) | Medium |
+| `svc-actual` (VM 102) | VM | Actual Budget (self-hosted budgeting) | Cloudflare Tunnel + Access MFA | Daily (PBS) | Medium |
 | `svc-minecraft` (VM 100) | VM | Paper server (Java + Bedrock via Geyser) | playit.gg tunnel (no WAN port forward) | Daily (PBS) | Medium |
+| `infra-nginx` (VM 103) | VM | Reverse proxy (Nginx Proxy Manager, configuration under review) | Internal | Daily (PBS) | Low |
+
+### File shares
+
+| Share | Protocol | Path | Consumers |
+|---|---|---|---|
+| `Media` | SMB | `/mnt/Hoard/Media` | Windows laptop (persistent mapping) |
+| PBS datastore `TrueNAS_Backup` | NFS | `Hoard/Proxmox_Backup` | Proxmox Backup Server |
 
 ## Storage layout
 
@@ -36,11 +44,12 @@ The single source of truth for hardware, services, exposure, and backup coverage
 
 | Item | Value |
 |---|---|
-| Job | Daily, 9:00 PM, to PBS |
+| Job | Daily, 9:00 PM, VMs 100–103 to PBS datastore `TrueNAS_Backup` |
 | Retention | Keep Last 3 · Daily 7 · Weekly 4 · Monthly 3 |
 | Verification | Datastore integrity checks enabled |
 | Excluded from image backup | PBS, TrueNAS |
 | Last restore test | 2026-05-30, VM 100, passed |
+| **Current status** | **Degraded.** Jobs failed during the 2026-12-11 TrueNAS outage. Recovery in progress ([runbook](../runbooks/pbs-datastore-nfs-mount.md#stale-mount-and-lock-errors-after-an-nfs-backend-outage)) |
 
 ## Open concerns
 
