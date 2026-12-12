@@ -7,6 +7,18 @@ Categories: **Security**, **Network**, **Configuration**, **Automation**, **Test
 
 ## 2026-12-11
 
+### Fix
+- Recovered TrueNAS from a kernel panic on its newest boot environment (`Unable to mount root fs`): booted the previous environment, repaired the boot pool, removed failed environments, reapplied updates ([runbook](docs/runbooks/truenas-boot-environment-recovery.md))
+
+### Configuration
+- Created SMB share `Media` (`/mnt/Hoard/Media`) with a persistent mapping on the Windows laptop
+
+### Network
+- Mapped the flat network with an nmap sweep. Corrected the inventory: Actual Budget is VM 102, OPNsense (VM 101) is in the daily backup job, and `infra-nginx` (VM 103) is now documented
+
+### Incident (open)
+- PBS backups failed while TrueNAS, the NFS backend, was down. Afterwards PBS hit stale-mount lock errors and the datastore `TrueNAS_Backup` is nearly full. Recovery in progress ([runbook](docs/runbooks/pbs-datastore-nfs-mount.md#stale-mount-and-lock-errors-after-an-nfs-backend-outage)). Added risk [L10](docs/architecture/known-limitations.md): no backup failure alerting
+
 ### Security
 - Migrated `svc-minecraft` public access from WAN port forwards (TCP 25565 Java, UDP 25566 Bedrock) to a **playit.gg outbound tunnel**; disabled the WAN port-forward rules. Home IP is no longer exposed ([ADR-004](docs/decisions/ADR-004-playit-for-game-traffic.md))
 

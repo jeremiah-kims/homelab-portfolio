@@ -133,7 +133,7 @@ Every previously planned item is kept here and mapped to a phase, or parked beca
 |---|---|
 | VLAN segmentation | Phase 0 (virtual) / physical after switch |
 | OPNsense firewall rules | Designed ([firewall rules](../network/firewall-rules.md)), deploy with segmentation |
-| Static IPs for each host | Phase 0 |
+| Static DHCP reservations in OPNsense for all servers | Phase 0 |
 | SSH keys + password auth disabled on all LXCs | Phase 6 (Ansible) |
 | UFW + fail2ban on all LXCs | Phase 6 (Ansible) |
 | Unattended updates | Phase 6 (Ansible) |
@@ -156,3 +156,5 @@ Every previously planned item is kept here and mapped to a phase, or parked beca
 | Jellyfin | Parked |
 | Kubernetes (VLAN 40) | Parked |
 | Ollama with VFIO GPU passthrough | Parked |
+| WPA2-Enterprise with FreeRADIUS (OPNsense plugin or LXC) | Optional lab, after segmentation |
+| Backup failure notifications to an external target | Phase 0 ([L10](../architecture/known-limitations.md)) |

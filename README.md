@@ -16,6 +16,7 @@ A single-host Proxmox environment that I run like a small production shop. It ha
 | **Designed a 7-zone network segmentation plan** with least-privilege, default-deny rules for each zone (management, servers, storage, Kubernetes, IoT, guest, experimental). | Contains a breach by limiting what a compromised host can reach. | [Firewall rule design](docs/network/firewall-rules.md) · [Network plan](docs/network/README.md) |
 | **Hardened Linux access:** ed25519 key-only SSH, password authentication disabled, root login removed, fail2ban, non-default SSH port. | Shrinks the brute-force and credential attack surface. | [Architecture: security](docs/architecture/README.md#security-model) |
 | **Automated risky maintenance.** Wrote a Paper/plugin upgrade script that runs preflight checks (Java version, checksum-verified builds, plugin compatibility), takes a full backup before changing anything, and has a documented rollback. | Repeatable changes with a defined undo path. | [`update-paper.sh`](scripts/minecraft/update-paper.sh) · [Runbook](docs/runbooks/minecraft-update.md) |
+| **Recovered a NAS that failed to boot after an update.** The newest TrueNAS boot environment kernel-panicked (no root filesystem). Booted a previous environment from GRUB, repaired the boot pool, removed the failed environments, and reapplied the update cleanly. | Recovery under pressure, using rollback instead of a reinstall. | [Recovery runbook](docs/runbooks/truenas-boot-environment-recovery.md) |
 | **Treat documentation as infrastructure:** changelog, architecture decision records, runbooks, and a known-limitations risk register. | Shows how I communicate changes and risk. | [Docs index](docs/README.md) · [Risk register](docs/architecture/known-limitations.md) |
 
 ---
@@ -34,7 +35,8 @@ flowchart LR
             nas["TrueNAS VM<br/>pool: Hoard (mirror)"]
             pbs["Proxmox Backup Server VM"]
             mc["svc-minecraft VM<br/>Paper + Geyser"]
-            actual["Actual Budget LXC"]
+            actual["svc-actual VM<br/>Actual Budget"]
+            npm["infra-nginx VM<br/>reverse proxy"]
         end
         opn --> ap["Access point"]
         ups["UPS: CyberPower 950VA"]
@@ -55,7 +57,7 @@ Details: [architecture](docs/architecture/README.md) · [inventory](docs/invento
 |---|---|---|---|
 | Virtualization | Proxmox VE, VMs + LXCs | — | Templates (cloud-init, Packer), IaC |
 | Network | OPNsense in-path routing, DHCP, DNS | VLAN segmentation (blocked on managed switch) | Virtual lab segments ([ADR-005](docs/decisions/ADR-005-virtual-lab-networks.md)) |
-| Storage & backup | TrueNAS mirror, PBS with retention + verification, tested restore | — | Off-host backup target, offsite replication |
+| Storage & backup | TrueNAS mirror + SMB/NFS shares, PBS with retention + verification, tested restore | PBS recovery after the 2026-12-11 NFS outage, failure alerting | Off-host backup target, offsite replication |
 | Remote access | Cloudflare Tunnel + Access MFA, playit.gg, no WAN port forwards | — | Management access via VPN only |
 | Security | SSH hardening, fail2ban, scoped dataset ACLs | — | Wazuh SIEM, Sysmon, Suricata IDS |
 | Identity | Local accounts | — | AD DS, Entra ID hybrid sync |
@@ -114,7 +116,7 @@ Full plan, RAM budget and backlog: [docs/roadmap](docs/roadmap/README.md)
 | Early 2026 | Proxmox host built. TrueNAS, PBS, OPNsense and Cloudflare Tunnel deployed. SSH hardening. |
 | May 2026 | Documentation system. PBS retention + integrity checks. First restore test. NFS boot-order fix. Scoped dataset ACLs. |
 | Jun 2026 | 7-zone VLAN and firewall design. Physical VLAN rollout blocked by switch/AP tagging support. |
-| Dec 2026 | Standalone AP behind OPNsense. Game server moved to an outbound tunnel (WAN port forwards removed). Upgrade automation. Repo restructure. DFIR lab roadmap. |
+| Dec 2026 | Standalone AP behind OPNsense. Network discovery sweep. TrueNAS boot-environment recovery. Game server moved to an outbound tunnel (WAN port forwards removed). Upgrade automation. Repo restructure. DFIR lab roadmap. |
 
 Full history: [CHANGELOG.md](CHANGELOG.md)
 

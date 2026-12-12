@@ -38,3 +38,56 @@ Two problems combined:
 
 - Every network mount gets `_netdev` and a network-online dependency
 - Restore tests ([runbook](pbs-restore-test.md)) catch silent datastore problems
+
+---
+
+## Stale mount and lock errors after an NFS backend outage
+
+**Incident date:** 2026-12-11 · **Status:** Open
+
+### Symptom
+
+After TrueNAS went down ([boot recovery runbook](truenas-boot-environment-recovery.md)) and came back:
+
+- The PBS web UI is slow
+- Backups and prune fail with:
+  ```txt
+  Unable to acquire lock "/etc/proxmox-backup/.datastore.lck" - Interrupted system call (os error 4)
+  ```
+- Datastore `TrueNAS_Backup` is nearly full
+
+### Likely cause
+
+PBS still holds the NFS mount from before the outage, and it's now stale. A PBS process blocked on that mount is holding the datastore lock, so every later operation times out. With no prune job, old snapshots have also been piling up.
+
+### Recovery
+
+1. **Stop, then Start** the PBS VM from Proxmox. A plain Reboot can hang on the stale mount.
+2. Confirm that the mount responds: `df -h`
+3. If the lock error persists:
+   ```bash
+   fuser -v /etc/proxmox-backup/.datastore.lck
+   systemctl restart proxmox-backup proxmox-backup-proxy
+   ```
+4. Create a scheduled prune job that matches the retention policy:
+   ```bash
+   proxmox-backup-manager prune-job create daily-prune --store TrueNAS_Backup --schedule daily \
+     --keep-last 3 --keep-daily 7 --keep-weekly 4 --keep-monthly 3
+   ```
+5. Reclaim space:
+   ```bash
+   proxmox-backup-manager garbage-collection start TrueNAS_Backup
+   proxmox-backup-manager garbage-collection status TrueNAS_Backup
+   ```
+6. In TrueNAS, check the PBS dataset for a quota, and for periodic snapshots that still hold deleted chunks.
+7. Run a manual backup from Proxmox and confirm that it completes.
+8. Run a Verify job on `TrueNAS_Backup`.
+9. Find the newest good snapshot per VM to measure the backup gap.
+
+### Validation
+
+- [ ] PBS UI responsive, no lock errors
+- [ ] Prune job scheduled. GC completed, with free space recovered
+- [ ] Manual backup succeeds. Verify passes
+- [ ] Backup gap recorded in the CHANGELOG
+- [ ] Failure notifications configured ([L10](../architecture/known-limitations.md))

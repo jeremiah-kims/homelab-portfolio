@@ -12,6 +12,7 @@ ISP ONT → OPNsense VM (2 NICs) → Access point → Clients / homelab services
 | Routing / firewall | OPNsense (virtualized, fully in-path) |
 | DHCP / DNS | OPNsense: DHCP with manual static assignments, local DNS |
 | Wireless | Standalone access point behind OPNsense (replaced the ISP's combo router/AP, which didn't work with OPNsense) |
+| Discovery | Full nmap sweep of the subnet on 2026-12-11. All servers identified; static DHCP reservations planned |
 | Inbound WAN ports | **None.** Remote access is through outbound tunnels only ([architecture](../architecture/README.md#remote-access)) |
 
 ## Target: segmented `10.10.0.0/16`

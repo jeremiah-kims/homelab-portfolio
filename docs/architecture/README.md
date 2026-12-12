@@ -52,10 +52,11 @@ ISP ONT → OPNsense VM → Access point → Clients / homelab services
 | Schedule | Daily, 9:00 PM |
 | Retention | Keep Last 3 · Daily 7 · Weekly 4 · Monthly 3 |
 | Integrity | Datastore verification enabled |
+| Scope | VMs 100–103 → datastore `TrueNAS_Backup` |
 | Excluded | PBS and TrueNAS VMs (backed up by config, not image) |
 | Last restore test | 2026-05-30, passed ([runbook](../runbooks/pbs-restore-test.md)) |
 
-Known risk: PBS, TrueNAS, and the workloads share one physical host ([L2](known-limitations.md)).
+Known risk: PBS, TrueNAS, and the workloads share one physical host ([L2](known-limitations.md)). This happened on 2026-12-11: a TrueNAS boot failure took the NFS backend offline, and every backup job failed without sending an alert ([L10](known-limitations.md)).
 
 ## Remote access
 
