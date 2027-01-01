@@ -60,5 +60,5 @@ sudo tail -F /opt/minecraft/logs/latest.log     # wait for "Done (...)!"
 ## Notes
 
 - **Client versions:** the server runs 26.1.2 (the newest version EssentialsX supports). ViaVersion lets newer Java clients (e.g. 26.3) join. Older clients would need ViaBackwards. Bedrock clients should be on the latest release.
-- **playit.gg:** Java uses a TCP tunnel to `25565`, and Bedrock a **UDP** tunnel to `25566`.
+- **playit.gg:** Java uses a TCP tunnel to `25565`, and Bedrock a **UDP** tunnel to `25566`. See [Bedrock access](minecraft-bedrock-playit.md)
 - **PROXY protocol:** if it's enabled in playit, it must also be enabled in Paper (`proxy-protocol` in `config/paper-global.yml`), and vice versa. Otherwise players can't connect.

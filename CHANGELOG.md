@@ -18,7 +18,12 @@ Categories: **Security**, **Network**, **Configuration**, **Automation**, **Test
 - Reset the `svc-minecraft` world: new world on a random seed (Paper 26.1.2), Essentials homes, warps and balances cleared. Whitelist, ops and LuckPerms ranks kept. The previous world is kept only in the 2026-12-31 PBS backup ([runbook](docs/runbooks/minecraft-update.md#world-reset))
 - Added TrueNAS dataset + NFS share `Proxmox_Dumps` as Proxmox storage `truenas-dumps` for ad-hoc vzdump archives
 
+### Network
+- `svc-minecraft` moved to a new DHCP address after the VM changed leases (no reservation). Dnsmasq host entry planned
+- Bedrock access through playit under investigation: moved to the "Minecraft Bedrock (with Geyser)" tunnel type, pointed it at `127.0.0.1:25566`, set Geyser `broadcast-port`. Connections still time out at the tunnel ([runbook](docs/runbooks/minecraft-bedrock-playit.md))
+
 ### Documentation
+- Added Bedrock access + whitelisting runbook
 - Added post-incident review PIR-001 and new risk L11 (datastore path can fall back to the local disk). Updated NFS runbook, inventory, and risk register
 
 ---
