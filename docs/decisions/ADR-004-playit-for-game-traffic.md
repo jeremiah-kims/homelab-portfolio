@@ -23,4 +23,5 @@ Run the **playit.gg** agent, which connects outbound and exposes Java (TCP) and 
 - ✅ No change for players beyond the new address
 - ⚠️ Third-party dependency for availability
 - ⚠️ The server sees players as coming from playit's IP unless PROXY protocol is enabled (affects IP bans and future log analysis)
+- ⚠️ Bedrock needs a Geyser-specific tunnel type and `broadcast-port` set to the public port ([runbook](../runbooks/minecraft-bedrock-playit.md))
 - ⚠️ Tunneled traffic still lands on the flat LAN. A DMZ segment is still needed ([L4](../architecture/known-limitations.md))
