@@ -31,8 +31,34 @@ sudo systemctl stop minecraft && sudo mv /opt/minecraft /opt/minecraft.failed \
   && sudo tar xzf /root/mc-backup-<stamp>.tgz -C /opt && sudo systemctl start minecraft
 ```
 
+## World reset
+
+Use this to start over with a fresh world on a random seed. **Take a backup of VM 100 first:** once the folders are deleted, the backup is the only way back.
+
+```bash
+sudo bash -c '
+cd /opt/minecraft || exit 1
+L=$(grep "^level-name=" server.properties | cut -d= -f2); L=${L:-world}
+systemctl stop minecraft
+rm -rf "$L" "${L}_nether" "${L}_the_end"
+rm -rf plugins/Essentials/userdata plugins/Essentials/warps
+sed -i "s/^level-seed=.*/level-seed=/" server.properties
+systemctl start minecraft
+'
+sudo tail -F /opt/minecraft/logs/latest.log     # wait for "Done (...)!"
+```
+
+| Resets (stored in the world folders) | Kept |
+|---|---|
+| Map, builds, inventories, XP, ender chests, advancements | Whitelist, ops, bans, LuckPerms ranks, plugin configs, Geyser/Floodgate |
+| Essentials homes, warps, balances (deleted explicitly above) | |
+
+**Gotchas**
+- Shutdown can pause on `[MoonriseCommon] Awaiting termination of I/O pool for up to 60s...`. That's normal, so let it finish.
+- Use `tail -F`, not `tail -f`. Paper rotates `latest.log` on restart, and `-f` keeps following the old file, so the server looks stuck when it isn't.
+
 ## Notes
 
-- **Client versions:** ViaVersion lets newer Java clients join. Older clients would need ViaBackwards. Bedrock clients should be on the latest release.
+- **Client versions:** the server runs 26.1.2 (the newest version EssentialsX supports). ViaVersion lets newer Java clients (e.g. 26.3) join. Older clients would need ViaBackwards. Bedrock clients should be on the latest release.
 - **playit.gg:** Java uses a TCP tunnel to `25565`, and Bedrock a **UDP** tunnel to `25566`.
 - **PROXY protocol:** if it's enabled in playit, it must also be enabled in Paper (`proxy-protocol` in `config/paper-global.yml`), and vice versa. Otherwise players can't connect.
