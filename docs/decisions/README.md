@@ -9,6 +9,7 @@ Each ADR records one significant decision: the context, what was chosen, and wha
 | [ADR-003](ADR-003-pbs-datastore-on-truenas.md) | Store PBS backups on TrueNAS over NFS | Accepted (risk tracked) |
 | [ADR-004](ADR-004-playit-for-game-traffic.md) | Route public game traffic through playit.gg | Accepted |
 | [ADR-005](ADR-005-virtual-lab-networks.md) | Build lab segments as Proxmox virtual networks | Proposed |
+| [ADR-006](ADR-006-proxmox-vm-firewall.md) | Isolate internet-facing VMs with the Proxmox firewall | Accepted |
 
 ## Template
 

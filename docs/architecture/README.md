@@ -65,8 +65,9 @@ Known risk: PBS, TrueNAS, and the workloads share one physical host ([L2](known-
 | Actual Budget | Cloudflare Tunnel | Cloudflare Access with MFA |
 | Proxmox web UI | Cloudflare Tunnel | Cloudflare Access with MFA |
 | `svc-minecraft` | playit.gg tunnel | Game-level whitelist; home IP not exposed |
+| `svc-mcp` (MCP server for Claude) | Cloudflare Tunnel | Access (IP bypass for Anthropic + email allow) + OAuth passcode + Host allow-list. Proxmox firewall isolation ([service doc](../services/mfp-mcp.md)) |
 
-Both tunnels connect **outbound** from inside the network, so no ports are open on the WAN ([ADR-002](../decisions/ADR-002-cloudflare-tunnel-for-web-apps.md), [ADR-004](../decisions/ADR-004-playit-for-game-traffic.md)).
+The Cloudflare Tunnel connector (`cloudflared`) runs on `infra-nginx`. Both tunnels connect **outbound** from inside the network, so no ports are open on the WAN ([ADR-002](../decisions/ADR-002-cloudflare-tunnel-for-web-apps.md), [ADR-004](../decisions/ADR-004-playit-for-game-traffic.md)).
 
 ## Identity
 
@@ -86,6 +87,8 @@ Both tunnels connect **outbound** from inside the network, so no ports are open 
 The environment is designed around trust boundaries, controlled exposure, and blast-radius reduction.
 
 **Implemented**
+- Hypervisor-level microsegmentation: Proxmox firewall, default-deny inbound, egress blocked to all private ranges and IPv6 for internet-facing VMs ([ADR-006](../decisions/ADR-006-proxmox-vm-firewall.md))
+- Hardened containers: read-only root, all capabilities dropped, `no-new-privileges`
 - SSH: ed25519 key-only authentication, password auth disabled, root login removed, fail2ban, non-default port on exposed containers
 - Edge: no inbound WAN ports; Cloudflare Access MFA in front of web apps
 - Storage: TrueNAS dataset ACLs scoped to a single production user
