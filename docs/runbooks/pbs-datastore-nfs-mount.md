@@ -38,12 +38,14 @@ Two problems combined:
 
 - Every network mount gets `_netdev` and a network-online dependency
 - Restore tests ([runbook](pbs-restore-test.md)) catch silent datastore problems
+- The empty local mount folder is made immutable (`chattr +i`), so PBS fails loudly if the share is missing
+- After any mount change, confirm **where data lands** with `findmnt -T` and a listing from the TrueNAS side
 
 ---
 
 ## Stale mount and lock errors after an NFS backend outage
 
-**Incident date:** 2026-12-11 · **Status:** Open
+**Incident date:** 2026-12-11 · **Status:** Resolved 2026-12-31 ([PIR-001](../incidents/2026-12-31-pbs-silent-backup-failure.md))
 
 ### Symptom
 
@@ -56,9 +58,20 @@ After TrueNAS went down ([boot recovery runbook](truenas-boot-environment-recove
   ```
 - Datastore `TrueNAS_Backup` is nearly full
 
-### Likely cause
+### Root cause (confirmed 2026-12-31)
 
-PBS still holds the NFS mount from before the outage, and it's now stale. A PBS process blocked on that mount is holding the datastore lock, so every later operation times out. With no prune job, old snapshots have also been piling up.
+It wasn't a stale mount. The fstab entry pointed at the **wrong NFS server** (PBS itself), so the share had never mounted since June. PBS had been writing to a local datastore hidden under the mount point until its system disk filled. The NFS service on TrueNAS was also disabled after the Dec 11 recovery. Full write-up: [PIR-001](../incidents/2026-12-31-pbs-silent-backup-failure.md).
+
+### Diagnostic checklist (what found it)
+
+```bash
+showmount -e <truenas-ip>                                  # is the export offered?
+grep -i nfs /etc/fstab                                     # is the server address right?
+timeout 30 mount -v -t nfs -o vers=4.1 <truenas-ip>:<export> /mnt/nfstest   # does a manual mount work?
+findmnt -T /mnt/TrueNAS_Backup/.chunks                     # does the datastore path resolve to NFS?
+mount --bind / /mnt/rootview && ls -la /mnt/rootview/mnt/TrueNAS_Backup   # anything hidden under the mount?
+df -h /                                                    # is the PBS system disk full?
+```
 
 ### Recovery
 

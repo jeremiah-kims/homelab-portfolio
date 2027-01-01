@@ -33,6 +33,7 @@ The single source of truth for hardware, services, exposure, and backup coverage
 |---|---|---|---|
 | `Media` | SMB | `/mnt/Hoard/Media` | Windows laptop (persistent mapping) |
 | PBS datastore `TrueNAS_Backup` | NFS | `Hoard/Proxmox_Backup` | Proxmox Backup Server |
+| `Proxmox_Dumps` | NFS | `Hoard/Proxmox_Dumps` | Proxmox VE (`truenas-dumps` storage for vzdump archives) |
 
 ## Storage layout
 
@@ -49,7 +50,8 @@ The single source of truth for hardware, services, exposure, and backup coverage
 | Verification | Datastore integrity checks enabled |
 | Excluded from image backup | PBS, TrueNAS |
 | Last restore test | 2026-05-30, VM 100, passed |
-| **Current status** | **Degraded.** Jobs failed during the 2026-12-11 TrueNAS outage. Recovery in progress ([runbook](../runbooks/pbs-datastore-nfs-mount.md#stale-mount-and-lock-errors-after-an-nfs-backend-outage)) |
+| **Current status** | **Restored 2026-12-31.** All four VMs backed up and confirmed on TrueNAS after a 7-month silent failure ([PIR-001](../incidents/2026-12-31-pbs-silent-backup-failure.md)). Verify schedule and failure alerting pending |
+| Secondary copies | Ad-hoc `vzdump` archives to the `truenas-dumps` NFS storage (`Hoard/Proxmox_Dumps`) |
 
 ## Open concerns
 
