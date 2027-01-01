@@ -5,6 +5,23 @@ Categories: **Security**, **Network**, **Configuration**, **Automation**, **Test
 
 ---
 
+## 2026-12-31
+
+### Fix
+- Resolved a **7-month silent backup failure** ([PIR-001](docs/incidents/2026-12-31-pbs-silent-backup-failure.md)). Root cause: the PBS fstab entry pointed at the wrong NFS server, so backups went to a hidden local datastore until the PBS disk filled (no successful backup since 2026-06-03)
+  - Took PBS-independent vzdump backups first
+  - Enabled the NFS service on TrueNAS, which was off since the 12-11 recovery
+  - Corrected the fstab server address, removed the stray local datastore, reran the full job
+  - Confirmed new snapshots for VMs 100–103 from the TrueNAS side
+
+### Configuration
+- Added TrueNAS dataset + NFS share `Proxmox_Dumps` as Proxmox storage `truenas-dumps` for ad-hoc vzdump archives
+
+### Documentation
+- Added post-incident review PIR-001 and new risk L11 (datastore path can fall back to the local disk). Updated NFS runbook, inventory, and risk register
+
+---
+
 ## 2026-12-11
 
 ### Fix

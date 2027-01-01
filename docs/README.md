@@ -12,6 +12,7 @@ Documentation is treated as part of the infrastructure: every change is planned,
 | [`network/`](network/README.md) | Current topology, VLAN plan, IP scheme, migration status |
 | [`network/firewall-rules.md`](network/firewall-rules.md) | Per-zone firewall rule design |
 | [`inventory/`](inventory/README.md) | Hardware, services, exposure, backup coverage (**single source** for specs) |
+| [`incidents/`](incidents/README.md) | Post-incident reviews of real outages |
 | [`runbooks/`](runbooks/README.md) | Step-by-step operational and recovery procedures |
 | [`roadmap/`](roadmap/README.md) | DFIR / blue-team and hybrid enterprise lab plan, plus backlog |
 | [`standards/`](standards/README.md) | Naming, documentation, commit, and changelog conventions |

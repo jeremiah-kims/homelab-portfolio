@@ -14,7 +14,8 @@ Technical debt and operational risk, tracked like a production risk register.
 | L7 | **Hypervisor web UI reachable through Cloudflare Tunnel** | Internet-reachable management plane, even if gated | Medium | Mitigated | Cloudflare Access MFA. Move to management VLAN + VPN-only access once segmentation is live |
 | L8 | **Restore testing not recurring.** One VM restore validated (2026-05-30). No schedule, and no full-host DR procedure | Backup drift goes undetected. Slow recovery from total host loss | Medium | Open | Monthly restore test ([runbook](../runbooks/pbs-restore-test.md)). Write a full-host DR runbook |
 | L9 | **Virtualized firewall** | Proxmox maintenance or failure interrupts internet for the whole home | Low | Accepted | Documented trade-off ([ADR-001](../decisions/ADR-001-virtualized-opnsense.md)). Keep OPNsense config exports |
-| L10 | **No backup failure alerting.** Failed jobs only notify the local root mailbox | Backups can fail for days without anyone noticing (happened during the 2026-12-11 TrueNAS outage, extent still being assessed) | High | Open | Route Proxmox and PBS notifications to an external target. Add a daily check for the newest snapshot age |
+| L10 | **No backup failure alerting.** Failed jobs only notify the local root mailbox | Backups can fail unnoticed. **This happened:** no successful backup from 2026-06-03 to 2026-12-31 ([PIR-001](../incidents/2026-12-31-pbs-silent-backup-failure.md)) | High | Open | Route Proxmox and PBS notifications to email / phone, and add a check on the age of the newest snapshot |
+| L11 | **Datastore path can fall back to the local disk.** If the NFS share isn't mounted, PBS writes into the bare mount folder on its 28 GB system disk | Backups fill the PBS disk and then fail; data isn't on TrueNAS | High | Open | Make the mount folder immutable (`chattr +i`). Verify with `findmnt -T` after every change and reboot |
 
 ## Inherent security concerns
 
