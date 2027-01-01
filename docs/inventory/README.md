@@ -24,7 +24,7 @@ The single source of truth for hardware, services, exposure, and backup coverage
 | Proxmox Backup Server | VM | Backup management | Internal | Config | High |
 | Proxmox VE web UI | Host | Hypervisor management | Cloudflare Tunnel + Access MFA | — | Critical |
 | `svc-actual` (VM 102) | VM | Actual Budget (self-hosted budgeting) | Cloudflare Tunnel + Access MFA | Daily (PBS) | Medium |
-| `svc-minecraft` (VM 100) | VM | Paper server (Java + Bedrock via Geyser) | playit.gg tunnel (no WAN port forward) | Daily (PBS) | Medium |
+| `svc-minecraft` (VM 100) | VM | Paper 26.1.2 server (Java + Bedrock via Geyser) | playit.gg tunnel (no WAN port forward) | Daily (PBS) | Medium |
 | `infra-nginx` (VM 103) | VM | Reverse proxy (Nginx Proxy Manager, configuration under review) | Internal | Daily (PBS) | Low |
 
 ### File shares

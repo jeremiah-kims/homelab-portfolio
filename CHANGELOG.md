@@ -15,6 +15,7 @@ Categories: **Security**, **Network**, **Configuration**, **Automation**, **Test
   - Confirmed new snapshots for VMs 100–103 from the TrueNAS side
 
 ### Configuration
+- Reset the `svc-minecraft` world: new world on a random seed (Paper 26.1.2), Essentials homes, warps and balances cleared. Whitelist, ops and LuckPerms ranks kept. The previous world is kept only in the 2026-12-31 PBS backup ([runbook](docs/runbooks/minecraft-update.md#world-reset))
 - Added TrueNAS dataset + NFS share `Proxmox_Dumps` as Proxmox storage `truenas-dumps` for ad-hoc vzdump archives
 
 ### Documentation
