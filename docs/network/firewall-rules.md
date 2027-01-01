@@ -3,6 +3,8 @@
 Per-zone OPNsense rules for the [segmentation plan](README.md).
 **Status:** designed 2026-06-01 / 2026-06-04. Not deployed yet (waiting on VLAN hardware).
 
+> **Deployed today:** per-VM rules in the Proxmox firewall for internet-facing VMs ([ADR-006](../decisions/ADR-006-proxmox-vm-firewall.md)). They provide isolation on the flat network until these VLAN rules go live.
+
 ## Design principles
 
 - **Default deny between zones.** A flow is allowed only when a rule explicitly permits it

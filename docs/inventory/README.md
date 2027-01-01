@@ -25,7 +25,8 @@ The single source of truth for hardware, services, exposure, and backup coverage
 | Proxmox VE web UI | Host | Hypervisor management | Cloudflare Tunnel + Access MFA | — | Critical |
 | `svc-actual` (VM 102) | VM | Actual Budget (self-hosted budgeting) | Cloudflare Tunnel + Access MFA | Daily (PBS) | Medium |
 | `svc-minecraft` (VM 100) | VM | Paper 26.1.2 server (Java + Bedrock via Geyser) | playit.gg tunnel (no WAN port forward) | Daily (PBS) | Medium |
-| `infra-nginx` (VM 103) | VM | Reverse proxy (Nginx Proxy Manager, configuration under review) | Internal | Daily (PBS) | Low |
+| `infra-nginx` (VM 103) | VM | `cloudflared` tunnel connector + reverse proxy (Nginx Proxy Manager) | Internal (runs the Cloudflare Tunnel) | Daily (PBS) | High |
+| `svc-mcp` | VM | MyFitnessPal MCP server for Claude (Docker) ([service doc](../services/mfp-mcp.md)) | Cloudflare Tunnel + Access + OAuth passcode. Proxmox firewall isolation | Not yet in the job, and backups would contain the session token | Low |
 
 ### File shares
 

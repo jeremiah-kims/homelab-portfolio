@@ -5,6 +5,23 @@ Categories: **Security**, **Network**, **Configuration**, **Automation**, **Test
 
 ---
 
+## 2027-01-01
+
+### Configuration
+- Deployed `svc-mcp`: self-hosted MyFitnessPal MCP server for Claude (`delize/myfitness-mcp`, pinned commit) in a hardened Docker container on a new Ubuntu VM with a static IP and OPNsense as gateway and DNS ([service doc](docs/services/mfp-mcp.md))
+- Published it through the existing Cloudflare Tunnel (connector on `infra-nginx`): Access policy with an IP bypass for Anthropic's API ranges plus an email allow, OAuth passcode auth, Host allow-list
+
+### Security
+- Enabled the Proxmox firewall (cluster rules keep host UI/SSH reachable) and applied a default-deny VM ruleset to `svc-mcp`: inbound only SSH from the LAN and the app port from the tunnel connector, egress blocked to all private ranges and IPv6 ([ADR-006](docs/decisions/ADR-006-proxmox-vm-firewall.md))
+
+### Testing
+- Isolation verified: internet reachable, TrueNAS and Proxmox unreachable from the VM. Unauthenticated requests rejected (`invalid_token`). Connector working. Pre-deployment sandbox tests on the same commit (401 / 421 / OAuth + PKCE)
+
+### Documentation
+- Added service doc, runbook, ADR-006, risks L12 (token at rest) and L13 (Access login without MFA)
+
+---
+
 ## 2026-12-31
 
 ### Fix
